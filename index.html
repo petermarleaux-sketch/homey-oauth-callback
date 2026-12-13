@@ -4,38 +4,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Homey OAuth Callback</title>
+<title>Homey – Anmeldung</title>
 </head>
-<body>
-<h2>Homey Anmeldung</h2>
-<p id="status">Anmeldedaten werden geprüft ...</p>
+<body style="font-family: sans-serif; padding: 25px;">
+<h2>Homey-Anmeldung</h2>
+<p id="status">Prüfe Anmeldung ...</p>
+<div id="action"></div>
 
 <script>
-const params = new URLSearchParams(window.location.search);
+const params = new URLSearchParams(location.search);
 const code = params.get("code");
 const state = params.get("state");
 const error = params.get("error_description") || params.get("error");
 
-if (error) {
-  document.getElementById("status").textContent =
-    "Anmeldung fehlgeschlagen: " + error;
-} else if (code && state) {
-  document.getElementById("status").textContent =
-    "Autorisierung erfolgreich. Bitte zu Scriptable zurückkehren.";
+const status = document.getElementById("status");
+const action = document.getElementById("action");
 
-  const callback =
-    "scriptable:///run?scriptName=Homey%20OAuth%20Test" +
-    "&code=" + encodeURIComponent(code) +
+if (error) {
+  status.textContent = "Anmeldung fehlgeschlagen: " + error;
+} else if (code && state) {
+  status.textContent = "Anmeldung erfolgreich!";
+
+  const url =
+    "scriptable:///run/Homey%20OAuth%20Test" +
+    "?code=" + encodeURIComponent(code) +
     "&state=" + encodeURIComponent(state);
 
   const link = document.createElement("a");
-  link.href = callback;
-  link.textContent = "Zurück zu Scriptable";
-  document.body.appendChild(document.createElement("br"));
-  document.body.appendChild(link);
+  link.href = url;
+  link.textContent = "Jetzt zu Scriptable zurückkehren";
+  link.style.display = "inline-block";
+  link.style.padding = "15px";
+  link.style.background = "#16834a";
+  link.style.color = "white";
+  link.style.borderRadius = "8px";
+  link.style.textDecoration = "none";
+
+  action.appendChild(link);
 } else {
-  document.getElementById("status").textContent =
-    "Noch kein OAuth-Code vorhanden.";
+  status.textContent = "Warte auf die Homey-Anmeldung.";
 }
 </script>
 </body>
